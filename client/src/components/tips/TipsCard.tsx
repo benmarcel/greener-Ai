@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import type { Tip, User } from '../../types';
 import { tipService } from '../../services/tipService';
@@ -10,7 +11,10 @@ interface TipCardProps {
 
 const TipCard: React.FC<TipCardProps> = ({ tip, onUpdate }) => {
   const { user } = useAuth();
-  const [isLiked, setIsLiked] = useState(tip.likedBy.includes(user?.id || ''));
+
+  const [isLiked, setIsLiked] = useState(
+    tip.likedBy.includes(user?.id || '')
+  );
   const [likes, setLikes] = useState(tip.likes);
   const [showComments, setShowComments] = useState(false);
   const [comment, setComment] = useState('');
@@ -18,14 +22,37 @@ const TipCard: React.FC<TipCardProps> = ({ tip, onUpdate }) => {
 
   const author = tip.authorId as User;
 
+  const categoryLabels: Record<string, string> = {
+    soil: 'Soil Health',
+    composting: 'Composting',
+    pests: 'Pest Control',
+    climate: 'Climate Action',
+    water: 'Water Conservation',
+  };
+
+  const categoryIcons: Record<string, string> = {
+    soil: 'grass',
+    composting: 'compost',
+    pests: 'pest_control',
+    climate: 'public',
+    water: 'water_drop',
+  };
+
   const handleLike = async () => {
     try {
       const response = await tipService.likeTip(tip._id);
-      if (typeof response === 'object' && response !== null && 'isLiked' in response && 'likes' in response && typeof response.isLiked === 'boolean' && typeof response.likes === 'number') {
-    
-      setIsLiked(response.isLiked);
-      setLikes(response.likes);
-    }
+
+      if (
+        typeof response === 'object' &&
+        response !== null &&
+        'isLiked' in response &&
+        'likes' in response &&
+        typeof response.isLiked === 'boolean' &&
+        typeof response.likes === 'number'
+      ) {
+        setIsLiked(response.isLiked);
+        setLikes(response.likes);
+      }
     } catch (error) {
       console.error('Error liking tip:', error);
     }
@@ -35,9 +62,11 @@ const TipCard: React.FC<TipCardProps> = ({ tip, onUpdate }) => {
     if (!comment.trim()) return;
 
     setSubmitting(true);
+
     try {
       await tipService.addComment(tip._id, comment);
       setComment('');
+
       if (onUpdate) onUpdate();
     } catch (error) {
       console.error('Error adding comment:', error);
@@ -46,128 +75,199 @@ const TipCard: React.FC<TipCardProps> = ({ tip, onUpdate }) => {
     }
   };
 
-  const getCategoryColor = (category: string) => {
-    const colors: { [key: string]: string } = {
-      soil: 'bg-amber-100 text-amber-800',
-      composting: 'bg-green-100 text-green-800',
-      pests: 'bg-red-100 text-red-800',
-      climate: 'bg-blue-100 text-blue-800',
-      water: 'bg-cyan-100 text-cyan-800',
-    };
-    return colors[category] || 'bg-gray-100 text-gray-800';
-  };
+  const formattedDate = new Date(tip.createdAt).toLocaleDateString(
+    undefined,
+    {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }
+  );
 
   return (
-    <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow p-6">
-      {/* Header */}
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex-1">
-          <div className="flex items-center space-x-2 mb-2">
-            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getCategoryColor(tip.category)}`}
->
-{tip.category}
-</span>
-{tip.isAIGenerated && (
-<span className="px-2 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-semibold">
-🤖 AI Generated
-</span>
-)}
-</div>
-<h3 className="font-bold text-xl text-gray-900 mb-2">{tip.title}</h3>
-<p className="text-sm text-gray-600">
-by {typeof author === 'object' ? author.name : 'User'} •{' '}
-{new Date(tip.createdAt).toLocaleDateString()}
-</p>
-</div>
-</div>
-{/* Content */}
-  <p className="text-gray-700 mb-4 whitespace-pre-wrap">{tip.content}</p>
+    <article className="group flex flex-col rounded-2xl border border-light-outline-variant/60 bg-light-surface-container-lowest p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-6">
 
-  {/* Tags */}
-  {tip.tags.length > 0 && (
-    <div className="flex flex-wrap gap-2 mb-4">
-      {tip.tags.map((tag, index) => (
-        <span
-          key={index}
-          className="px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs"
-        >
-          #{tag}
+      {/* Category and AI label */}
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-2 rounded-full bg-light-secondary-container px-3 py-1.5 text-label-sm font-semibold text-light-on-secondary-container">
+          <span className="material-symbols-outlined text-base">
+            {categoryIcons[tip.category] || 'eco'}
+          </span>
+          {categoryLabels[tip.category] || tip.category}
         </span>
-      ))}
-    </div>
-  )}
 
-  {/* Actions */}
-  <div className="flex items-center justify-between pt-4 border-t">
-    <button
-      onClick={handleLike}
-      className={`flex items-center space-x-2 px-3 py-2 rounded-md transition-colors ${
-        isLiked
-          ? 'bg-red-100 text-red-600'
-          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-      }`}
-    >
-      <span>{isLiked ? '❤️' : '🤍'}</span>
-      <span className="font-semibold">{likes}</span>
-    </button>
-
-    <button
-      onClick={() => setShowComments(!showComments)}
-      className="flex items-center space-x-2 px-3 py-2 rounded-md bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
-    >
-      <span>💬</span>
-      <span className="font-semibold">{tip.comments.length}</span>
-    </button>
-  </div>
-
-  {/* Comments Section */}
-  {showComments && (
-    <div className="mt-4 pt-4 border-t">
-      <h4 className="font-semibold text-gray-900 mb-3">Comments</h4>
-
-      {/* Comment List */}
-      <div className="space-y-3 mb-4">
-        {tip.comments.length === 0 ? (
-          <p className="text-gray-500 text-sm">No comments yet. Be the first!</p>
-        ) : (
-          tip.comments.map((comment, index) => {
-            const commentUser = comment.userId as User;
-            return (
-              <div key={index} className="bg-gray-50 rounded-lg p-3">
-                <p className="font-semibold text-sm text-gray-900">
-                  {typeof commentUser === 'object' ? commentUser.name : 'User'}
-                </p>
-                <p className="text-gray-700 text-sm mt-1">{comment.text}</p>
-                <p className="text-xs text-gray-500 mt-1">
-                  {new Date(comment.date).toLocaleDateString()}
-                </p>
-              </div>
-            );
-          })
+        {tip.isAIGenerated && (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-light-outline-variant px-3 py-1.5 text-label-sm text-light-on-surface-variant">
+            <span className="material-symbols-outlined text-base">
+              auto_awesome
+            </span>
+            AI Generated
+          </span>
         )}
       </div>
 
-      {/* Add Comment */}
-      <div className="flex space-x-2">
-        <input
-          type="text"
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          placeholder="Add a comment..."
-          className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-sm"
-          onKeyDown={(e) => e.key === 'Enter' && handleAddComment()}
-        />
+      {/* Title and author */}
+      <div className="mb-4">
+        <h3 className="mb-3 font-headline text-headline-md text-light-on-surface">
+          {tip.title}
+        </h3>
+
+        <div className="flex flex-wrap items-center gap-2 text-body-sm text-light-on-surface-variant">
+          <span className="material-symbols-outlined text-lg">
+            account_circle
+          </span>
+
+          <span className="font-medium text-light-on-surface">
+            {typeof author === 'object' ? author.name : 'User'}
+          </span>
+
+          <span className="text-light-outline">·</span>
+
+          <time dateTime={new Date(tip.createdAt).toISOString()}>
+            {formattedDate}
+          </time>
+        </div>
+      </div>
+
+      {/* Tip content */}
+      <p className="mb-5 whitespace-pre-wrap text-body-md leading-relaxed text-light-on-surface-variant">
+        {tip.content}
+      </p>
+
+      {/* Tags */}
+      {tip.tags.length > 0 && (
+        <div className="mb-6 flex flex-wrap gap-2">
+          {tip.tags.map((tag, index) => (
+            <span
+              key={index}
+              className="rounded-md bg-light-surface-container px-2.5 py-1 text-label-sm text-light-on-surface-variant"
+            >
+              #{tag}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Actions */}
+      <div className="mt-auto flex items-center justify-between border-t border-light-outline-variant/60 pt-4">
         <button
-          onClick={handleAddComment}
-          disabled={submitting || !comment.trim()}
-          className="bg-primary hover:bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium disabled:opacity-50"
+          type="button"
+          onClick={handleLike}
+          aria-pressed={isLiked}
+          aria-label={isLiked ? 'Unlike tip' : 'Like tip'}
+          className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-label-lg transition-colors ${
+            isLiked
+              ? 'bg-light-secondary-container text-light-primary'
+              : 'text-light-on-surface-variant hover:bg-light-surface-container'
+          }`}
         >
-          {submitting ? 'Posting...' : 'Post'}
+          <span className="material-symbols-outlined">
+            {isLiked ? 'favorite' : 'favorite_border'}
+          </span>
+          <span>{likes}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowComments(!showComments)}
+          aria-expanded={showComments}
+          className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-label-lg text-light-on-surface-variant transition-colors hover:bg-light-surface-container"
+        >
+          <span className="material-symbols-outlined">
+            forum
+          </span>
+          <span>{tip.comments.length} Comments</span>
+          <span className="material-symbols-outlined text-base">
+            {showComments ? 'expand_less' : 'expand_more'}
+          </span>
         </button>
       </div>
-    </div>
-  )}
-</div>
-);
+
+      {/* Comments */}
+      {showComments && (
+        <section className="mt-5 border-t border-light-outline-variant/60 pt-5">
+          <div className="mb-4 flex items-center justify-between">
+            <h4 className="font-headline text-title-lg text-light-on-surface">
+              Conversation
+            </h4>
+
+            <span className="text-label-sm text-light-on-surface-variant">
+              {tip.comments.length} comments
+            </span>
+          </div>
+
+          <div className="mb-5 space-y-3">
+            {tip.comments.length === 0 ? (
+              <div className="rounded-xl bg-light-surface-container p-4 text-center">
+                <span className="material-symbols-outlined mb-2 text-2xl text-light-primary">
+                  chat_bubble_outline
+                </span>
+                <p className="text-body-sm text-light-on-surface-variant">
+                  No comments yet. Start the conversation.
+                </p>
+              </div>
+            ) : (
+              tip.comments.map((item, index) => {
+                const commentUser = item.userId as User;
+
+                return (
+                  <div
+                    key={index}
+                    className="rounded-xl bg-light-surface-container p-4"
+                  >
+                    <div className="mb-2 flex items-center gap-2">
+                      <span className="material-symbols-outlined text-xl text-light-primary">
+                        account_circle
+                      </span>
+
+                      <span className="text-label-lg font-semibold text-light-on-surface">
+                        {typeof commentUser === 'object'
+                          ? commentUser.name
+                          : 'User'}
+                      </span>
+
+                      <span className="text-label-sm text-light-on-surface-variant">
+                        · {new Date(item.date).toLocaleDateString()}
+                      </span>
+                    </div>
+
+                    <p className="text-body-sm leading-relaxed text-light-on-surface-variant">
+                      {item.text}
+                    </p>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Add comment */}
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <input
+              type="text"
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleAddComment()}
+              placeholder="Add something to the conversation..."
+              aria-label="Write a comment"
+              className="min-w-0 flex-1 rounded-xl border border-light-outline-variant bg-light-surface px-4 py-3 text-body-sm text-light-on-surface outline-none transition-all placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary/20"
+            />
+
+            <button
+              type="button"
+              onClick={handleAddComment}
+              disabled={submitting || !comment.trim()}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-light-primary px-5 py-3 text-label-lg font-semibold text-light-on-primary transition-colors hover:bg-light-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-lg">
+                send
+              </span>
+              {submitting ? 'Posting...' : 'Post'}
+            </button>
+          </div>
+        </section>
+      )}
+    </article>
+  );
 };
+
 export default TipCard;
