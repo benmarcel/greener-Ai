@@ -6,6 +6,7 @@ import MobileMenu from "./MobileMenu";
 
 const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
 
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
@@ -14,9 +15,14 @@ const Navbar: React.FC = () => {
     setIsMenuOpen((prev) => !prev);
   };
 
+  const toggleProfileMenu = () => {
+    setIsProfileMenuOpen((prev) => !prev);
+  };
+
   const handleLogout = () => {
     logout();
     setIsMenuOpen(false);
+    setIsProfileMenuOpen(false);
     navigate("/login");
   };
 
@@ -100,7 +106,6 @@ const Navbar: React.FC = () => {
               >
                 Focus Areas
               </a>
-              
             </nav>
           )}
 
@@ -109,6 +114,7 @@ const Navbar: React.FC = () => {
 
             {!isAuthenticated ? (
               <>
+                {/* Login */}
                 <Link
                   to="/login"
                   className="font-label text-label-sm uppercase text-light-on-surface hover:text-light-primary transition-colors duration-state-change"
@@ -116,6 +122,7 @@ const Navbar: React.FC = () => {
                   Login
                 </Link>
 
+                {/* Sign Up */}
                 <Link
                   to="/register"
                   className="inline-flex items-center justify-between gap-6 bg-light-primary text-light-on-primary pl-6 pr-3 py-3 rounded hover:bg-light-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-2 focus-visible:outline-light-primary"
@@ -136,26 +143,66 @@ const Navbar: React.FC = () => {
               </>
             ) : (
               <>
-                {/* Authenticated User Details */}
-                <div className="hidden lg:flex items-center gap-3">
-                  <span className="font-body text-body-md text-light-on-surface-variant">
-                    {user?.name}
-                  </span>
+                {/* Desktop Profile Dropdown */}
+                <div className="hidden lg:block relative">
 
-                  <span className="font-mono text-mono-md bg-light-secondary-container text-light-on-secondary-container px-3 py-1 rounded-full">
-                    Lvl {user?.level}
-                  </span>
-
+                  {/* Profile Dropdown Trigger */}
                   <button
                     type="button"
-                    onClick={handleLogout}
-                    className="font-label text-label-sm uppercase text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change"
+                    onClick={toggleProfileMenu}
+                    aria-label="Toggle profile menu"
+                    aria-expanded={isProfileMenuOpen}
+                    aria-haspopup="true"
+                    className="inline-flex items-center justify-center gap-1 w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-light-primary"
                   >
-                    Logout
+                    <span className="material-symbols-outlined text-2xl">
+                      account_circle
+                    </span>
+
+                    <span className="material-symbols-outlined text-lg">
+                      {isProfileMenuOpen ? "expand_less" : "expand_more"}
+                    </span>
                   </button>
+
+                  {/* Profile Dropdown Content */}
+                  {isProfileMenuOpen && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-full mt-3 w-56 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg shadow-lg p-4 z-50"
+                    >
+                      {/* User Information */}
+                      <div className="pb-3">
+                        <p className="font-title text-title-md text-light-on-surface truncate">
+                          {user?.name}
+                        </p>
+
+                        <span className="inline-flex mt-2 font-mono text-mono-md bg-light-secondary-container text-light-on-secondary-container px-3 py-1 rounded-full">
+                          Level {user?.level}
+                        </span>
+                      </div>
+
+                      <div className="border-t border-light-outline-variant pt-3">
+
+                        {/* Logout Button */}
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={handleLogout}
+                          className="w-full flex items-center gap-3 font-label text-label-sm uppercase text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change"
+                        >
+                          <span className="material-symbols-outlined text-lg">
+                            logout
+                          </span>
+
+                          Logout
+                        </button>
+
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                {/* Mobile Menu Toggle */}
+                {/* Authenticated Mobile Menu Toggle */}
                 <button
                   type="button"
                   onClick={toggleMenu}
@@ -170,7 +217,7 @@ const Navbar: React.FC = () => {
               </>
             )}
 
-            {/* Mobile Menu Toggle for Unauthenticated Users */}
+            {/* Unauthenticated Mobile Menu Toggle */}
             {!isAuthenticated && (
               <button
                 type="button"
