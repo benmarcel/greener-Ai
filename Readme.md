@@ -1,37 +1,37 @@
 
-# 🌱 Greener AI: AI-Powered Sustainability Platform
+# Greener AI: AI-Powered Sustainability Platform
 
 Greener AI is an AI-powered sustainability platform developed for the **Power Learn Project Final project**. It helps communities take effective environmental action by combining personalized AI guidance, gamified action tracking, and social sharing.
 
 ---
 
-## ✨ Features
+## Features
 
 Greener AI focuses on making sustainable living accessible and engaging, particularly for African communities.
 
-### 🤖 AI Chat Assistant
+### AI Chat Assistant
 
 Provides instant, personalized sustainability advice (e.g., composting, climate-resilient farming, water conservation) using the **Google Gemini 2.5 Flash API**.
 
-### 📝 Action Logging & Impact
+### Action Logging & Impact
 
 Users can log green activities (planting, recycling) to earn Points and track tangible environmental impact (CO₂ saved, water conserved, trees planted).
 
-### 🎮 Gamification
+### Gamification
 
 Includes **Points**, **Levels (1–10)**, and **Leaderboards** to maintain user motivation and engagement.
 
-### 👥 Community Platform
+### Community Platform
 
 Allows users to share tips, comment on others' posts, and celebrate collective environmental success.
 
-### 📊 Personal Dashboard
+### Personal Dashboard
 
 Visualizes user progress, total points, and environmental impact metrics.
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 Greener AI is built as a complete **MERN-stack application** utilizing **TypeScript** for robustness.
 
@@ -45,7 +45,7 @@ Greener AI is built as a complete **MERN-stack application** utilizing **TypeScr
 
 ---
 
-## 🚀 Installation & Setup
+## Installation & Setup
 
 Follow these steps to get a local copy of the project running.
 
@@ -187,7 +187,7 @@ npm start
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 We welcome contributions!
 Feel free to open an issue or submit a pull request for new features, improvements, or bug fixes.
