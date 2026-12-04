@@ -153,7 +153,7 @@ const Navbar: React.FC = () => {
                     aria-label="Toggle profile menu"
                     aria-expanded={isProfileMenuOpen}
                     aria-haspopup="true"
-                    className="inline-flex items-center justify-center gap-1 w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-light-primary"
+                    className="inline-flex items-center justify-between gap-1 w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change focus-visible:outline-2 focus-visible:outline-light-primary"
                   >
                     <span className="material-symbols-outlined text-2xl">
                       account_circle
