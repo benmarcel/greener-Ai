@@ -1,3 +1,4 @@
+
 import React from 'react';
 import type { Action, User } from '../../types';
 
@@ -6,24 +7,18 @@ interface ActionCardProps {
 }
 
 const ActionCard: React.FC<ActionCardProps> = ({ action }) => {
-  const getActionIcon = (type: string) => {
-    const icons: { [key: string]: string } = {
-      planting: '🌱',
-      composting: '♻️',
-      recycling: '🗑️',
-      water_saving: '💧',
-    };
-    return icons[type] || '✅';
+  const actionIcons: Record<string, string> = {
+    planting: 'potted_plant',
+    composting: 'compost',
+    recycling: 'recycling',
+    water_saving: 'water_drop',
   };
 
-  const getActionColor = (type: string) => {
-    const colors: { [key: string]: string } = {
-      planting: 'bg-green-100 text-green-800',
-      composting: 'bg-yellow-100 text-yellow-800',
-      recycling: 'bg-blue-100 text-blue-800',
-      water_saving: 'bg-cyan-100 text-cyan-800',
-    };
-    return colors[type] || 'bg-gray-100 text-gray-800';
+  const actionLabels: Record<string, string> = {
+    planting: 'Planting',
+    composting: 'Composting',
+    recycling: 'Recycling',
+    water_saving: 'Water Saving',
   };
 
   const formatDate = (date: string) => {
@@ -36,52 +31,125 @@ const ActionCard: React.FC<ActionCardProps> = ({ action }) => {
 
   const user = action.userId as User;
 
+  const metrics = [
+    {
+      icon: 'co2',
+      value: action.impactMetric.co2Saved,
+      label: 'kg CO₂ saved',
+    },
+    {
+      icon: 'water_drop',
+      value: action.impactMetric.waterSaved,
+      label: 'L water saved',
+    },
+    {
+      icon: 'park',
+      value: action.impactMetric.treesPlanted,
+      label: 'trees planted',
+    },
+  ].filter((metric) => metric.value > 0);
+
   return (
-    <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow p-6">
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center space-x-3">
-          <span className="text-3xl">{getActionIcon(action.actionType)}</span>
-          <div>
-            <h3 className="font-bold text-lg text-gray-900">{action.title}</h3>
-            <p className="text-sm text-gray-600">
-              by {typeof user === 'object' ? user.name : 'User'} • {formatDate(action.date)}
-            </p>
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-light-outline-variant/60 bg-light-surface-container-lowest transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+
+      {/* Card content */}
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+
+        {/* Category and points */}
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 rounded-full bg-light-secondary-container px-3 py-1.5 text-label-sm font-semibold text-light-on-secondary-container">
+            <span className="material-symbols-outlined text-base">
+              {actionIcons[action.actionType] || 'task_alt'}
+            </span>
+
+            {actionLabels[action.actionType] || action.actionType}
+          </div>
+
+          <span className="shrink-0 rounded-full bg-light-primary px-3 py-1.5 text-label-sm font-semibold text-light-on-primary">
+            +{action.points} pts
+          </span>
+        </div>
+
+        {/* Title and author */}
+        <div className="mb-4">
+          <h3 className="mb-3 font-headline text-title-lg text-light-on-surface">
+            {action.title}
+          </h3>
+
+          <div className="flex flex-wrap items-center gap-2 text-body-sm text-light-on-surface-variant">
+            <span className="material-symbols-outlined text-lg">
+              account_circle
+            </span>
+
+            <span className="font-medium text-light-on-surface">
+              {typeof user === 'object' ? user.name : 'User'}
+            </span>
+
+            <span className="text-light-outline">·</span>
+
+            <time dateTime={new Date(action.date).toISOString()}>
+              {formatDate(action.date)}
+            </time>
           </div>
         </div>
-        <span
-          className={`px-3 py-1 rounded-full text-xs font-semibold ${getActionColor(
-            action.actionType
-          )}`}
-        >
-          +{action.points} pts
-        </span>
+
+        {/* Description */}
+        <p className="mb-5 whitespace-pre-wrap text-body-md leading-relaxed text-light-on-surface-variant">
+          {action.description}
+        </p>
+
+        {/* Optional image */}
+        {action.imageUrl && (
+          <div className="mb-5 overflow-hidden rounded-xl bg-light-surface-container">
+            <img
+              src={action.imageUrl}
+              alt={action.title}
+              loading="lazy"
+              className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            />
+          </div>
+        )}
+
+        {/* Impact metrics */}
+        {metrics.length > 0 && (
+          <div className="mt-auto rounded-xl bg-light-surface-container p-4">
+            <p className="mb-3 text-label-sm font-semibold uppercase tracking-wider text-light-on-surface-variant">
+              Environmental impact
+            </p>
+
+            <div className="flex flex-wrap gap-x-5 gap-y-3">
+              {metrics.map((metric) => (
+                <div
+                  key={metric.label}
+                  className="flex items-center gap-2"
+                >
+                  <span className="material-symbols-outlined text-lg text-light-primary">
+                    {metric.icon}
+                  </span>
+
+                  <span className="text-body-sm font-semibold text-light-on-surface">
+                    {metric.value} {metric.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
-      <p className="text-gray-700 mb-4">{action.description}</p>
+      {/* Verification footer */}
+      {action.verified && (
+        <div className="flex items-center gap-2 border-t border-light-outline-variant/60 bg-light-secondary-container/50 px-5 py-3 sm:px-6">
+          <span className="material-symbols-outlined text-lg text-light-primary">
+            verified
+          </span>
 
-      {action.imageUrl && (
-        <img
-          src={action.imageUrl}
-          alt={action.title}
-          className="w-full h-48 object-cover rounded-lg mb-4"
-        />
-      )}
-
-      <div className="flex items-center justify-between text-sm">
-        <div className="flex space-x-4 text-gray-600">
-          {action.impactMetric.co2Saved > 0 && (
-            <span>🌍 {action.impactMetric.co2Saved} kg CO2</span>
-          )}
-          {action.impactMetric.waterSaved > 0 && (
-            <span>💧 {action.impactMetric.waterSaved} L water</span>
-          )}
-          {action.impactMetric.treesPlanted > 0 && (
-            <span>🌳 {action.impactMetric.treesPlanted} trees</span>
-          )}
+          <span className="text-label-sm font-semibold text-light-on-secondary-container">
+            Verified contribution
+          </span>
         </div>
-        {action.verified && <span className="text-green-600 font-semibold">✓ Verified</span>}
-      </div>
-    </div>
+      )}
+    </article>
   );
 };
 

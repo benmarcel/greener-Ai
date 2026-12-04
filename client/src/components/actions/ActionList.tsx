@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import type { Action } from '../../types';
 import { actionService } from '../../services/actionService';
@@ -15,9 +16,15 @@ const ActionList: React.FC = () => {
   }, [page]);
 
   const loadActions = async () => {
+    setLoading(true);
+
     try {
       const data = await actionService.getAllActions(page);
-      setActions((prev) => (page === 1 ? data.actions : [...prev, ...data.actions]));
+
+      setActions((prev) =>
+        page === 1 ? data.actions : [...prev, ...data.actions]
+      );
+
       if (data.pagination.hasMore === undefined) {
         setHasMore(false);
       } else {
@@ -36,38 +43,97 @@ const ActionList: React.FC = () => {
 
   if (loading && page === 1) {
     return (
-      <div className="flex justify-center py-12">
+      <div className="flex min-h-64 flex-col items-center justify-center gap-4">
         <LoadingSpinner />
+
+        <p className="text-body-sm text-light-on-surface-variant">
+          Gathering community contributions...
+        </p>
       </div>
     );
   }
 
   return (
-    <div>
-      <div className="grid md:grid-cols-2 gap-6">
-        {actions.map((action) => (
-          <ActionCard key={action._id} action={action} />
-        ))}
+    <section>
+      {/* Section heading */}
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span className="mb-2 block text-label-sm font-semibold uppercase tracking-wider text-light-primary">
+            From the community
+          </span>
+
+          <h2 className="font-headline text-headline-md text-light-on-surface">
+            Actions making a difference.
+          </h2>
+
+          <p className="mt-2 text-body-md text-light-on-surface-variant">
+            Explore the steps others are taking towards a greener future.
+          </p>
+        </div>
+
+        <span className="rounded-full bg-light-secondary-container px-3 py-1.5 text-label-sm font-semibold text-light-on-secondary-container">
+          {actions.length} {actions.length === 1 ? 'action' : 'actions'}
+        </span>
       </div>
 
-      {actions.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-gray-500">No actions logged yet. Be the first to make an impact!</p>
+      {/* Action cards */}
+      {actions.length > 0 && (
+        <div className="grid gap-5 md:grid-cols-2 xl:gap-6">
+          {actions.map((action) => (
+            <ActionCard key={action._id} action={action} />
+          ))}
         </div>
       )}
 
+      {/* Empty state */}
+      {actions.length === 0 && (
+        <div className="rounded-2xl border border-dashed border-light-outline-variant bg-light-surface-container-lowest px-6 py-16 text-center">
+          <div className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full bg-light-secondary-container">
+            <span className="material-symbols-outlined text-3xl text-light-primary">
+              potted_plant
+            </span>
+          </div>
+
+          <h3 className="mb-2 font-headline text-headline-md text-light-on-surface">
+            Every movement starts somewhere.
+          </h3>
+
+          <p className="mx-auto max-w-md text-body-md leading-relaxed text-light-on-surface-variant">
+            There are no community actions here yet. Be the first
+            to share a contribution and inspire others to make a
+            difference.
+          </p>
+        </div>
+      )}
+
+      {/* Load more */}
       {hasMore && actions.length > 0 && (
-        <div className="text-center mt-8">
+        <div className="mt-10 flex justify-center">
           <button
+            type="button"
             onClick={loadMore}
             disabled={loading}
-            className="bg-primary hover:bg-green-600 text-white px-6 py-2 rounded-md font-medium disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-light-primary px-6 py-3 text-label-lg font-semibold text-light-primary transition-colors hover:bg-light-secondary-container disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? 'Loading...' : 'Load More'}
+            {loading ? (
+              <>
+                <span className="material-symbols-outlined animate-spin">
+                  progress_activity
+                </span>
+                Loading...
+              </>
+            ) : (
+              <>
+                Load More Actions
+                <span className="material-symbols-outlined">
+                  expand_more
+                </span>
+              </>
+            )}
           </button>
         </div>
       )}
-    </div>
+    </section>
   );
 };
 

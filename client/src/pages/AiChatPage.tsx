@@ -1,41 +1,105 @@
+
 import React from 'react';
 import Chatbot from '../components/ai/Chatbot';
 
 const AIChatPage: React.FC = () => {
+  const features = [
+    {
+      icon: 'potted_plant',
+      title: 'Gardening Insights',
+      description:
+        'Explore growing techniques, crop selection, and practical gardening advice for your environment.',
+    },
+    {
+      icon: 'compost',
+      title: 'Sustainable Living',
+      description:
+        'Discover everyday habits that help reduce waste and make better use of natural resources.',
+    },
+    {
+      icon: 'public',
+      title: 'Climate Awareness',
+      description:
+        'Understand environmental challenges and discover meaningful actions you can take.',
+    },
+  ];
+
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-4xl mx-auto px-4">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">AI Assistant</h1>
-          <p className="text-lg text-gray-600">
-            Get instant answers to your sustainability and gardening questions
+    <main className="min-h-screen bg-light-surface py-12 sm:py-16">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+
+        {/* Page introduction */}
+        <section className="mb-10 text-center">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-4 py-2">
+            <span className="material-symbols-outlined text-lg text-light-primary">
+              auto_awesome
+            </span>
+            <span className="text-label-sm font-semibold uppercase tracking-wider text-light-primary">
+              Your sustainability companion
+            </span>
+          </div>
+
+          <h1 className="mx-auto max-w-3xl font-headline text-headline-lg text-light-on-surface sm:text-display-lg">
+            Good questions lead to
+            <span className="text-light-primary"> greener choices.</span>
+          </h1>
+
+          <p className="mx-auto mt-5 max-w-2xl text-body-lg leading-relaxed text-light-on-surface-variant">
+            Meet your AI-powered sustainability companion. Ask questions,
+            explore new ideas, and get practical guidance for a more
+            sustainable way of living.
+          </p>
+        </section>
+
+        {/* Chat interface */}
+        <section className="mx-auto max-w-4xl">
+          <Chatbot />
+        </section>
+
+        {/* Supporting information */}
+        <section className="mt-16">
+          <div className="mb-7">
+            <span className="mb-2 block text-label-sm font-semibold uppercase tracking-wider text-light-primary">
+              Explore what you can learn
+            </span>
+
+            <h2 className="font-headline text-headline-md text-light-on-surface">
+              A little guidance goes a long way.
+            </h2>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-3">
+            {features.map((feature) => (
+              <article
+                key={feature.title}
+                className="rounded-2xl border border-light-outline-variant/60 bg-light-surface-container-lowest p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
+              >
+                <div className="mb-5 flex size-12 items-center justify-center rounded-xl bg-light-secondary-container">
+                  <span className="material-symbols-outlined text-2xl text-light-primary">
+                    {feature.icon}
+                  </span>
+                </div>
+
+                <h3 className="mb-2 font-headline text-title-lg text-light-on-surface">
+                  {feature.title}
+                </h3>
+
+                <p className="text-body-md leading-relaxed text-light-on-surface-variant">
+                  {feature.description}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Closing note */}
+        <div className="mt-12 border-t border-light-outline-variant/60 pt-6 text-center">
+          <p className="text-body-sm text-light-on-surface-variant">
+            Small steps. Better habits. A greener future.
           </p>
         </div>
-        <Chatbot />
-        
-        {/* Info Cards */}
-        <div className="grid md:grid-cols-3 gap-6 mt-8">
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h3 className="font-bold text-lg mb-2">🌱 Gardening Tips</h3>
-            <p className="text-gray-600 text-sm">
-              Get advice on growing crops in your specific climate zone
-            </p>
-          </div>
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h3 className="font-bold text-lg mb-2">♻️ Sustainability</h3>
-            <p className="text-gray-600 text-sm">
-              Learn practical ways to reduce your environmental impact
-            </p>
-          </div>
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h3 className="font-bold text-lg mb-2">🌍 Climate Action</h3>
-            <p className="text-gray-600 text-sm">
-              Discover actions you can take to help fight climate change
-            </p>
-          </div>
-        </div>
       </div>
-    </div>
+    </main>
   );
 };
 
