@@ -18,7 +18,7 @@ export const getGeminiModel = () => {
   const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
   return genAI.getGenerativeModel({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.5-flash-lite',
     generationConfig: {
       temperature: 0.7,
       topP: 0.9,
