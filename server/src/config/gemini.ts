@@ -10,10 +10,10 @@ export const getGeminiModel = () => {
   const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
   
   if (!GEMINI_API_KEY) {
-    throw new Error('❌ Missing GEMINI_API_KEY environment variable');
+    throw new Error('Missing GEMINI_API_KEY environment variable');
   }
 
-  console.log('✅ Gemini API Key Loaded');
+  console.log('Gemini API Key Loaded');
 
   const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
