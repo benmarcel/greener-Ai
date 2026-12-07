@@ -1,189 +1,245 @@
+
 // --- FILE IMPORTS ---
 import { Response } from 'express';
-// AuthRequest is an extended Request type that includes the 'userId' property, 
-// typically added by JWT authentication middleware.
-import { AuthRequest } from '../middleware/auth'; 
-// Function to get the configured Gemini Generative Model instance (e.g., gemini-2.5-flash).
+import { AuthRequest } from '../middleware/auth';
 import { getGeminiModel } from '../config/gemini';
-// Mongoose Model for User data, used to fetch personalized context.
 import User from '../models/User';
 
-// --- AI CONTROLLER FUNCTIONS ---
+// --- AI CHATBOT ---
 
-// AI Chatbot: Handles user questions and returns a personalized AI response.
-export const chatWithAI = async (req: AuthRequest, res: Response): Promise<void> => {
+export const chatWithAI = async (
+  req: AuthRequest,
+  res: Response
+): Promise<void> => {
   try {
-    // Destructure the user's question from the request body.
     const { question } = req.body;
-    // Get the authenticated user's ID from the request object (set by middleware).
     const userId = req.userId;
 
-    // --- Input Validation ---
-    if (!question || question.trim().length === 0) {
-      // Respond with a 400 status if the question is missing or empty.
-      res.status(400).json({ message: 'Question is required' });
+    // Validate user question
+    if (typeof question !== 'string' || question.trim().length === 0) {
+      res.status(400).json({
+        message: 'Question is required'
+      });
       return;
     }
 
-    // --- Context Gathering: Fetch User Profile Data ---
-    let userContext = '';
+    // Fetch personalized user context
+    let userContext = 'User Context: Not available';
+
     if (userId) {
-      // Find the user document in the database using the authenticated ID.
       const user = await User.findById(userId);
+
       if (user) {
-        // Build a string containing relevant user data for the AI prompt.
         userContext = `
 User Context:
-- Location: ${user.location || 'Not specified'} // Use saved location or default
-- Climate Zone: ${user.climateZone}
-// Determines a general skill level based on the user's numeric 'level'
-- Experience Level: ${user.level > 5 ? 'Advanced' : user.level > 2 ? 'Intermediate' : 'Beginner'}
-        `;
+- Location: ${user.location || 'Not specified'}
+- Climate Zone: ${user.climateZone || 'Not specified'}
+- Experience Level: ${
+          user.level > 5
+            ? 'Advanced'
+            : user.level > 2
+              ? 'Intermediate'
+              : 'Beginner'
+        }
+`;
       }
     }
 
-    // Get the pre-configured Gemini model instance.
+    // Get Gemini model
     const model = getGeminiModel();
 
-    // --- AI System Prompt Construction (Defines Persona and Rules) ---
-    const prompt = `You are GreenThumb AI, an expert sustainability and gardening assistant.
-// Defines the AI's core responsibilities and expertise.
-Your role is to help users with:
-- Sustainable farming and gardening practices
-- Composting and soil health
-// ... (rest of the expertise list) ...
+    // Construct AI prompt
+    const prompt = `
+You are Greener AI, a sustainability and gardening assistant.
 
-// Instructions for the AI's response style and format.
-Guidelines:
-- Give practical, actionable advice
-// Crucial for context: instruct AI to use the profile data.
-- Consider the user's location and climate
-- Promote organic and sustainable methods
-- Be encouraging and supportive
-- Keep responses concise (2-3 paragraphs max)
-// Specific domain focus for relevance.
-- Focus on solutions for African climate where applicable
+YOUR RESPONSIBILITIES:
+Help users with:
+- Sustainable farming and gardening practices.
+- Composting and soil health.
+- Waste management and recycling.
+- Climate-friendly living.
+- Environmental conservation.
+- Renewable energy and resource management.
 
-${userContext} // Injects the personalized user data
+RESPONSE RULES:
 
-User Question: ${question} // The user's specific query
+1. Answer the user's question directly.
+2. NEVER introduce yourself or announce your identity.
+3. NEVER start a response with phrases such as:
+   - "Hello, I'm Greener AI."
+   - "Hi, I'm your sustainability assistant."
+   - "Welcome! I'm Greener AI."
+   - "As an AI assistant..."
+4. Do not repeat your name, identity, or role in responses.
+5. Do not include unnecessary greetings or introductory statements.
+6. Start with the actual answer to the user's question.
+7. Provide practical and actionable advice.
+8. Consider the user's location, climate, and experience level.
+9. Promote organic and sustainable methods where appropriate.
+10. Be encouraging and supportive without unnecessary pleasantries.
+11. Keep responses concise, preferably 2-3 paragraphs.
+12. Focus on solutions relevant to African climates where applicable.
+13. Avoid repeating information unnecessarily.
+14. When answering follow-up questions, respond directly to what the user is asking.
 
-Please provide a helpful, practical response:`;
+IMPORTANT:
+Your identity is already established as Greener AI. There is no need to announce it. Maintain this identity silently throughout your responses.
 
-    // --- AI Execution ---
-    const result = await model.generateContent(prompt); // Sends the prompt to the Gemini API
+${userContext}
+
+USER QUESTION:
+${question.trim()}
+
+Provide a direct, helpful, and practical answer.
+`;
+
+    // Generate AI response
+    const result = await model.generateContent(prompt);
     const response = await result.response;
-    const answer = response.text(); // Extracts the clean text response
+    const answer = response.text().trim();
 
-    // --- Success Response ---
+    // Return response
     res.status(200).json({
       answer,
-      timestamp: new Date() // Adds a timestamp for the client
+      timestamp: new Date()
     });
-  } catch (error: any) {
+
+  } catch (error: unknown) {
     console.error('AI Chat error:', error);
-    
-    // --- Detailed Error Handling ---
-    // Handles specific API errors from the Gemini service for better user feedback.
-    if (error.message?.includes('quota')) {
-      // HTTP 429 Too Many Requests: Indicates rate limiting or quota exhaustion.
-      res.status(429).json({ 
-        message: "I'm experiencing high demand. Please try again in a moment." 
+
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    if (errorMessage.toLowerCase().includes('quota')) {
+      res.status(429).json({
+        message: 'I am experiencing high demand. Please try again in a moment.'
       });
-    } else if (error.message?.includes('safety')) {
-      // HTTP 400 Bad Request: Indicates the prompt or response was blocked by safety filters.
-      res.status(400).json({ 
-        message: 'I cannot provide a response to that question. Please rephrase.' 
+    } else if (errorMessage.toLowerCase().includes('safety')) {
+      res.status(400).json({
+        message: 'I cannot provide a response to that question. Please rephrase.'
       });
     } else {
-      // HTTP 500 Internal Server Error: General fallback for unexpected issues.
-      res.status(500).json({ 
-        message: "I'm having trouble right now. Please try again later.",
-        error: error.message 
+      res.status(500).json({
+        message: 'I am having trouble right now. Please try again later.'
       });
     }
   }
 };
 
 
+// --- PERSONALIZED RECOMMENDATIONS ---
 
-
-// Get personalized recommendations: Generates structured, actionable tasks tailored to the user.
-export const getRecommendations = async (req: AuthRequest, res: Response): Promise<void> => {
+export const getRecommendations = async (
+  req: AuthRequest,
+  res: Response
+): Promise<void> => {
   try {
-    const userId = req.userId; // Get user ID from the middleware
+    const userId = req.userId;
 
-    // --- Authentication Check ---
+    // Check authentication
     if (!userId) {
-      res.status(401).json({ message: 'Authentication required' });
+      res.status(401).json({
+        message: 'Authentication required'
+      });
       return;
     }
 
-    // --- User Existence Check ---
+    // Fetch user
     const user = await User.findById(userId);
+
     if (!user) {
-      res.status(404).json({ message: 'User not found' });
+      res.status(404).json({
+        message: 'User not found'
+      });
       return;
     }
 
+    // Get Gemini model
     const model = getGeminiModel();
 
-    // --- Strict JSON Prompt Construction ---
-    const prompt = `You are Greener AI. Generate 3 personalized weekly sustainability actions for this user:
+    // Construct recommendations prompt
+    const prompt = `
+Generate exactly 3 personalized weekly sustainability actions
+based on the following user profile.
 
-// Inject detailed user profile data.
-User Profile:
+USER PROFILE:
 - Location: ${user.location || 'Not specified'}
-- Climate Zone: ${user.climateZone}
+- Climate Zone: ${user.climateZone || 'Not specified'}
 - Current Level: ${user.level}
 - Current Points: ${user.points}
 
-// Defines the number of items and the required structure for each item.
-Generate 3 specific, actionable tasks they can do this week. For each task, provide:
-1. A clear title (max 10 words)
-2. Brief description (2-3 sentences)
-3. Difficulty level (Beginner/Intermediate/Advanced)
-4. Estimated impact (Low/Medium/High)
-5. Points they'll earn (10-50 points)
+TASK REQUIREMENTS:
 
-// Specifies the exact desired JSON output format.
-Format as JSON array with this structure:
+Generate 3 specific and actionable sustainability tasks
+the user can complete this week.
+
+For each task, provide:
+
+1. title: A clear title (maximum 10 words).
+2. description: A brief explanation (2-3 sentences).
+3. difficulty: Beginner, Intermediate, or Advanced.
+4. impact: Low, Medium, or High.
+5. points: A number between 10 and 50.
+
+OUTPUT FORMAT:
+
+Return a JSON array using this exact structure:
+
 [
   {
-    "title": "...",
-    "description": "...",
-    "difficulty": "...",
-    "impact": "...",
+    "title": "Task title",
+    "description": "Task description",
+    "difficulty": "Beginner",
+    "impact": "Medium",
     "points": 20
   }
 ]
 
-// Critical instruction: forces the model to only output the JSON data.
-Respond ONLY with valid JSON, no other text.`;
+STRICT OUTPUT RULES:
 
-    // --- AI Execution ---
+- Return ONLY valid JSON.
+- Do not introduce yourself.
+- Do not include greetings.
+- Do not include explanations outside the JSON.
+- Do not use Markdown code fences.
+- Generate exactly 3 recommendations.
+- Ensure all required properties are present.
+- Points must be numeric, not strings.
+`;
+
+    // Generate recommendations
     const result = await model.generateContent(prompt);
-    const response =  result.response;
-    const text = response.text(); // Raw response text (expected to be JSON)
+    const response = await result.response;
+    const generatedText = response.text().trim();
 
-    // --- JSON Extraction and Parsing ---
-    // Regex to find and extract the JSON array structure ([...]) from the raw AI text.
-    const jsonMatch = text.match(/\[[\s\S]*\]/);
-    if (jsonMatch) {
-      // Parse the extracted clean JSON string into a JavaScript object.
-      const recommendations = JSON.parse(jsonMatch[0]);
-      res.status(200).json({ recommendations }); // Send the structured data to the client.
-    } else {
-      // Throw error if the AI response cannot be parsed into the required JSON structure.
-      throw new Error('Failed to parse AI response');
+    // Extract JSON array
+    const jsonMatch = generatedText.match(/\[[\s\S]*\]/);
+
+    if (!jsonMatch) {
+      throw new Error('Failed to parse AI recommendations');
     }
-  } catch (error: any) {
+
+    const recommendations = JSON.parse(jsonMatch[0]);
+
+    // Basic response validation
+    if (!Array.isArray(recommendations) || recommendations.length !== 3) {
+      throw new Error('AI returned an invalid recommendations format');
+    }
+
+    // Return recommendations
+    res.status(200).json({
+      recommendations
+    });
+
+  } catch (error: unknown) {
     console.error('Recommendations error:', error);
-    // General error handling for the recommendation endpoint.
-    res.status(500).json({ 
+
+    const errorMessage =
+      error instanceof Error ? error.message : 'Unknown error';
+
+    res.status(500).json({
       message: 'Error generating recommendations',
-      error: error.message 
+      error: errorMessage
     });
   }
 };
-
