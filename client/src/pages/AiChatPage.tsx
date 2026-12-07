@@ -55,42 +55,7 @@ const AIChatPage: React.FC = () => {
         <section className="mx-auto max-w-4xl">
           <Chatbot />
         </section>
-
-        {/* Supporting information */}
-        <section className="mt-16">
-          <div className="mb-7">
-            <span className="mb-2 block text-label-sm font-semibold uppercase tracking-wider text-light-primary">
-              Explore what you can learn
-            </span>
-
-            <h2 className="font-headline text-headline-md text-light-on-surface">
-              A little guidance goes a long way.
-            </h2>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-3">
-            {features.map((feature) => (
-              <article
-                key={feature.title}
-                className="rounded-2xl border border-light-outline-variant/60 bg-light-surface-container-lowest p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
-              >
-                <div className="mb-5 flex size-12 items-center justify-center rounded-xl bg-light-secondary-container">
-                  <span className="material-symbols-outlined text-2xl text-light-primary">
-                    {feature.icon}
-                  </span>
-                </div>
-
-                <h3 className="mb-2 font-headline text-title-lg text-light-on-surface">
-                  {feature.title}
-                </h3>
-
-                <p className="text-body-md leading-relaxed text-light-on-surface-variant">
-                  {feature.description}
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
+        
 
         {/* Closing note */}
         <div className="mt-12 border-t border-light-outline-variant/60 pt-6 text-center">
